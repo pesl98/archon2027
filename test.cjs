@@ -1,40 +1,30 @@
-// Run the game with inert browser surfaces to check game logic offline.
-const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
-const noop=()=>{};
-const ctx={fillRect:noop,fillText:noop,beginPath:noop,arc:noop,stroke:noop,createLinearGradient:()=>({addColorStop:noop})};
-const el={getContext:()=>ctx,style:{},classList:{toggle:noop},querySelector:()=>el};
-const sandbox={document:{querySelector:()=>el,querySelectorAll:()=>[el,el],body:el},
- innerWidth:1200,innerHeight:800,requestAnimationFrame:noop,addEventListener:noop,setInterval:noop,
- matchMedia:()=>({matches:false}),assert,console};
-for(const key of ['onblur','onresize','onkeydown','onkeyup'])sandbox[key]=null;
-vm.runInNewContext(fs.readFileSync(__dirname+'/index.html','utf8').split('<script>')[1].split('</script>')[0]+`
-board(0);
-assert.equal(army.length,14);
-assert(!moves(at(0)).includes(16)); // blocked by ally
-assert(moves(at(8)).includes(10));
-play(at(8),10);
-assert.equal(turn,1);
-assert.equal(score[0],0);
-play(at(12),10);
-arena();
-assert.equal(fight.target,10);
-local=true;
-keys.add('KeyF');
-for(let i=0;i<3500&&fight;i++)step(.01);
-assert.equal(army.length,13);
-assert.equal(at(10).t,0);
-assert.equal(score[0],1);
-assert.equal(round,2);
-start();
-play(at(8),10);play(at(12),10);
-fight.time=30;step(.01);step(2);
-assert.equal(at(10).t,0);
-score=[9,8];turn=1;finish();assert.equal(winner,0);
-start();local=false;
-play(at(8),10);computer();
-assert(fight||round===2);
-if(fight){for(let i=0;i<3500&&fight;i++)step(.01)}
-assert.equal(round,2);
-start();army=army.filter(p=>p.t===1);finish();assert.equal(winner,1);
-console.log('Movement, combat, timeout, CPU, scoring and victory checks passed.');
-`,sandbox);
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const bytes=fs.readFileSync('web/core.wasm');
+assert.deepEqual(bytes,Buffer.from(fs.readFileSync('web/core.js','utf8').split("'")[1],'base64'));
+const E=new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports;
+const I=E.info;
+E.reset(2,1,0,42);
+const board=Array.from({length:81},(_,i)=>i);
+assert.equal(board.filter(i=>E.cell(i)>=0).length,36);
+assert.equal(board.filter(E.power).length,5);
+assert(!E.play(1,0,0));assert(!E.play(-1,4,0));
+assert(E.play(1,4,0));assert(E.play(7,4,0));assert(I(4));
+for(let i=0;i<3000&&I(4);i++)E.tick(16,0);
+assert(!I(4));assert.equal(E.cell(4),1);assert.equal(I(2),4);
+assert(E.play(36,36,4));assert.equal(I(2),1);
+assert(E.play(44,43,3));assert.equal(E.cell(43),15);
+assert(!E.play(36,36,4));assert(E.play(10,32,2));
+assert(E.play(43,42,5)); // may only recall if a free adjacent square exists
+let wins=[0,0,0,0],duels=0;
+for(let seed=0;seed<144;seed++){
+ E.reset(3,seed%3,0,seed);
+ for(let turn=0;turn<401&&!I(3);turn++){
+  let prev=I(1);E.think();
+  if(I(4))duels++;
+  for(let i=0;i<3000&&I(4);i++)E.tick(0,0);
+  assert(!I(4));assert.equal(I(1),prev+1);
+  for(let n of board)if(E.cell(n)>=0)assert(E.hp(n)>0&&E.hp(n)<=E.stat(E.cell(n),0));
+ }
+ assert(I(3));wins[I(3)]++
+}
+console.log({wins,duels})

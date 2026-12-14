@@ -1,0 +1,27 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffed88;--purple:#b7a3ff;--dim:#a6a1bd}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 50% 25%,#201d38,transparent 71%),#070710;color:white;font:600 15px/1.45 'Courier New',monospace}
+header,.line,nav,#touch{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:0 4vw;height:clamp(54px,8vh,84px);background:#0b0a15;border-bottom:1px solid #39334e}
+canvas{display:block;image-rendering:pixelated}
+#logo{width:clamp(190px,23vw,300px)}
+main{width:min(94vw,111vh,1170px);margin:1vh auto}
+button,select{font:inherit;color:#eee9ff;background:#201e33;border:1px solid #534d6d;border-radius:4px;padding:8px 14px;cursor:pointer}
+button:hover,button:focus-visible,select:hover{color:var(--gold);border-color:var(--gold)}
+button:disabled{opacity:.42;cursor:default}
+.line{min-height:6vh;color:var(--dim);padding:4px 0 10px;letter-spacing:1px}
+strong{font-size:clamp(13px,1.3vw,19px);color:var(--gold)}
+#moon{color:var(--purple)}
+.frame{padding:clamp(5px,1.1vh,13px);background:linear-gradient(145deg,#fff9a4,#ebb952 45%,#fffca4);box-shadow:0 0 0 2px #ad792b,0 0 0 6px #100f19,0 15px 65px #000b;border-radius:3px}
+#field{width:100%;touch-action:none;box-shadow:0 0 0 2px #583928;cursor:crosshair}
+.bottom{letter-spacing:0;padding:14px 0;color:#d7d2ec}
+#magic,b,h2{color:var(--gold)}#magic{white-space:nowrap}
+dialog{background:#171528;border:2px solid #dcb660;width:min(94vw,530px);padding:22px;max-height:90svh;line-height:1.55;border-radius:6px}
+dialog::backdrop{background:#040410ce}
+dialog button{margin:5px 5px 5px 0}
+h2{margin:0 0 12px;letter-spacing:2px}
+label{display:flex;align-items:center;justify-content:space-between;margin:12px 0}
+#touch{display:none}#touch button{width:45%;height:60px;touch-action:none;user-select:none}
+@media(pointer:coarse){body.duel #touch{display:flex}}
+@media(max-width:700px){body{font-size:12px}header{flex-direction:column;height:auto;padding:16px 0}main{margin-top:4vh}.line{letter-spacing:0;gap:2px}button,select{padding:8px}#round{text-align:center}strong{font-size:12px}dialog{padding:14px}}
+@media(max-height:520px) and (orientation:landscape){header{height:40px}main{width:105vh}body{font-size:11px}button{padding:3px 8px}body.duel #touch{position:fixed;right:2vw;top:35%;width:14vw;flex-direction:column}#touch button{width:100%}}
